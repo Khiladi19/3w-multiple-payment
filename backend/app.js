@@ -13,10 +13,26 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-app.use(cors({
-  origin:  process.env.FRONTEND_URL || "http://localhost:5172",
-  credentials: true
-}));
+
+const allowedOrigins = [
+  "https://3w-multiple-payment.vercel.app",
+  "https://3w-multiple-payment-lgbq1y5ta-khiladi19s-projects.vercel.app",
+];
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  })
+);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/payments", paymentRoutes);
